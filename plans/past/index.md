@@ -2,6 +2,7 @@
 
 Format: `last_modified | path | title | summary`
 
+2026-12-10-11-18-15 | plans/past/2026-12-10-11-00-00_ollama-hardware-tuning.md | Test hardware placement and select Ollama defaults on representative work | Extend the routed optimization procedure with reproducible hardware experiments and finalist comparisons.
 2026-12-09-20-34-54 | plans/past/2026-11-12-11-19-14_add-ollama-performance-playbook.md | Add Routed Playbook and Reference for Ollama Cache/Performance Optimization | Route a thin playbook to a deep reference that defines structural Ollama optimizations, required telemetry fields, metric formulas, and a controlled benchmark suite, with concrete tests co-located per optimization.
 2026-11-12-11-03-41 | plans/past/2026-11-06-21-01-24_require-explicit-branch-permission.md | Require explicit permission before branch creation or planning | Establish canonical branch permission policy and publish on the existing framework branch.
 2026-11-12-11-03-41 | plans/past/2026-11-02-12-30-00_remove-api-file-commit-dependency.md | Remove API configuration dependency from source commit checks | User-authorized independent source policy and documentation-only commit checks.
