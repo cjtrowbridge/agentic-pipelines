@@ -2,7 +2,7 @@
 
 ## Use when
 
-Diagnosing or improving Ollama prefix-cache reuse, prefill throughput, KV-cache effectiveness, or disk-cache behavior across one host or a fleet. Do not use this playbook for VS Code Chat inference-timeout tuning; use `how_to_optimize_vscode_and_ollama.md`.
+Diagnosing or improving Ollama prefix-cache reuse, prefill throughput, KV-cache effectiveness, disk-cache behavior, or MTP generation throughput across one host or a fleet. Do not use this playbook for VS Code Chat inference-timeout tuning; use `how_to_optimize_vscode_and_ollama.md`.
 
 ## Load
 
@@ -17,5 +17,6 @@ Distinguish theoretical reusable prefix from actual reused tokens; never convert
 1. Read the reference in full; it owns metric definitions, telemetry fields, fingerprinting rules, diagnostic classification, and the benchmark suite.
 2. Identify the actual host, provider version, model, KV configuration, and workload before changing anything.
 3. Apply the structural optimizations in reference order. Preserve host settings; never overwrite host-owned configuration.
-4. Run each optimization's verification test and record the result. Do not report a pass without the referenced evidence.
-5. Report the result, the exact remaining blocker, and whether the gap is a software defect, configuration mismatch, or normal memory pressure.
+4. For MTP tuning, run the reference’s per-device matrix, repeat the leading configuration, and verify the selected default through the production endpoint.
+5. Run each optimization's verification test and record the result. Do not report a pass without the referenced evidence.
+6. Report the result, the exact remaining blocker, and whether the gap is a software defect, configuration mismatch, or normal memory pressure.

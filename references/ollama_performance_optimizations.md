@@ -7,7 +7,7 @@ This reference is advisory: it defines the metric contract, the structural optim
 ## Scope boundary
 
 - `playbooks/how_to_optimize_vscode_and_ollama.md` owns VS Code Chat inference timeouts and Q8 KV-cache requirements for that path.
-- This reference owns cache-effectiveness measurement, structural prompt/serialization optimizations, telemetry field contract, metric formulas, and the controlled benchmark suite.
+- This reference owns cache-effectiveness measurement, structural prompt/serialization optimizations, telemetry field contract, metric formulas, the controlled benchmark suite, and per-device MTP default selection.
 - `references/vscode_ollama_configuration.md` owns the configuration examples and evidence requirements for the VS Code path.
 
 ## 1. What maximally effective caching means
@@ -217,6 +217,25 @@ Run after an Ollama upgrade, model change, or KV-cache configuration change. Rep
 For the long-prefix benchmark, test 1k, 4k, 8k, 16k, 32k, and 64k tokens where supported.
 
 A useful regression criterion: flag a machine when actual cache reuse falls more than five percentage points below its established baseline under an identical controlled workload. That is a starting alert threshold, not a universal performance requirement.
+
+### Selecting per-device MTP defaults
+
+Run this comparison for each target model, device, backend and effective context. Record the target digest and weight quantization, runner build, accelerator placement, actual target and draft K/V types, concurrency, target sampling and prompt hashes. Hold the target settings and workload fixed while varying the declared draft controls. Use an isolated endpoint with the production model and backend. Check the installed runner’s help and a short correctness fixture before timing each configuration.
+
+| Comparison | What to vary | What to verify |
+| --- | --- | --- |
+| Controls | Packaged settings and drafting disabled | Capture an effective runner configuration for each control. |
+| Draft settings | Test supported combinations of maximum draft length, confidence threshold and draft sampling. For Qwen4 the starting candidates are four greedy tokens at threshold zero, three probabilistic tokens at zero, and five greedy tokens at 0.6. | Verify the applied limits and sampling mode. Record proposed and accepted tokens where available. |
+| Draft weights | Identify the embedded revision by digest or tensor evidence. If an update exists, compare pinned old and new standalone heads at identical precision and settings. Repeat the candidate settings with the updated head. | Verify the file the runner loaded, compatibility, target placement and separate draft allocation. Distinguish an embedded-to-external comparison from a revision-only comparison. |
+| Draft cache | Compare supported draft K/V precisions on the leading active configuration while holding the target cache fixed. Q8 and F16 are common candidates. | Verify separate allocation logs and actual memory use. Respect any cache precision required by the deployment’s policy. |
+
+For a runner exposing the Qwen4 controls, inspect `--spec-type draft-mtp`, `--spec-draft-n-max`, `--spec-draft-p-min` and `--spec-draft-sampling`. Separate draft-head weights use `--spec-draft-model`. Draft K/V cache precision uses `--spec-draft-type-k` and `--spec-draft-type-v`. Ollama can supply the draft length from the model’s `draft_num_predict` parameter. Read the effective runner invocation and allocation logs because packaged model options can override environment defaults. Record the actual selected backend when a quantized V cache requires Flash Attention.
+
+Use the host’s standard generation benchmark. On hosts using the 15-request comparison, run five rounds each of the 100-, 1,000- and 10,000-byte prompts. Rank configurations by the arithmetic mean of the individual output rates (`eval_count / eval_duration` with duration converted to seconds). Keep the full-precision rates, request counts, completion lengths, per-prompt results and dispersion. Record prefill, first-token latency and draft acceptance separately. Compare output quality on a representative fixture and account for stochastic variation.
+
+An unsupported flag, failed load, fallback to another backend, missing response or incorrect output disqualifies that configuration. Record the reason. If a cache format is unavailable, test the supported format and identify the reduced matrix. Repeat the fastest working configuration independently, including either control if it wins. Investigate a close or reversed result with interleaved repeats before attributing a small difference to one knob.
+
+Persist the verified winner per host and target through the host-owned deployment configuration. Limit external heads and runner overrides to their compatible target digest, preserve unrelated models and explicit request settings, and retain the prior configuration for rollback. Verify a fresh load via the normal production endpoint, including the exact model, context, backend, head, draft settings, K/V allocations and an ordinary successful response. Retain the run reports and publish confirmed records through the host’s existing benchmark reporting path. Re-evaluate after model, runner, hardware or context changes.
 
 ## 6. Structural diagnostic classification
 
